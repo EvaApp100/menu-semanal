@@ -503,7 +503,9 @@ nav.tabs {
     if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; }
     e.append(c.nodeType ? c : document.createTextNode(String(c)));
   }
-  function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function norm(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
   function has(id, inclBuy) { var s = S.stock[id]; return s === "have" || (inclBuy && s === "buy"); }
   function missing(r, inclBuy) { return r.i.filter(function (id) { return !has(id, inclBuy); }); }
   function names(ids) { return ids.map(function (id) { return NAME[id]; }).join(", "); }
@@ -742,7 +744,6 @@ nav.tabs {
 
     box.append(h("h2", null, "🛒 Por comprar", h("small", null, plural(totalCount, "producto", "productos"))));
 
-    // Barra rápida para añadir productos fuera de catálogo
     var extraInp = h("input", { class: "search", type: "text", placeholder: "Añadir otro producto (ej. papel cocina, fruta…)", "aria-label": "Añadir otro producto" });
     function addExtra() {
       var val = extraInp.value.trim();
@@ -815,20 +816,17 @@ nav.tabs {
     var usage = menuUsageCount();
     var lines = ["🛒 *Lista de la compra*"];
     byCat(buy).forEach(function (g) {
-      lines.push("
-" + g.c.e + " *" + g.c.n + "*");
+      lines.push("\n" + g.c.e + " *" + g.c.n + "*");
       g.ids.forEach(function (id) {
         var u = usage[id] || 0;
         lines.push("• " + NAME[id] + (u > 1 ? " (para " + u + " platos)" : ""));
       });
     });
     if (S.extras && S.extras.length) {
-      lines.push("
-🛍️ *Otros*");
+      lines.push("\n🛍️ *Otros*");
       S.extras.forEach(function (t) { lines.push("• " + t); });
     }
-    var text = lines.join("
-");
+    var text = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { toast("Lista copiada para pegar en WhatsApp"); });
     } else {
